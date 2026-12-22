@@ -1,6 +1,6 @@
 ---
 name: write-good-tests
-description: Use when writing, changing or reviewing tests, including the unit test for a bug fix. Write enough negative tests to capture the behavior, and make sure that each test can catch a real bug.
+description: Use when writing, changing or reviewing tests, including the unit test for a bug fix. Write enough negative tests to capture the behavior, cover the edge cases, and make sure that each test can catch a real bug.
 ---
 
 # Write good tests
@@ -29,6 +29,18 @@ For each negative test:
 Also test unusual input that is valid and must be accepted. Otherwise code that rejects too much passes every negative test.
 
 Before finishing, compare the negative tests with the list. Say which items have no test, and why.
+
+## Edge cases
+
+In testing, be sure to cover edge cases. Consider these depending on the things being tested:
+
+- **Values:** the range for values, and possibly the min / max of the data type.
+- **Arrays of inputs:** generate 0, 1, 2, 3, and a random number of inputs, including a large one.
+- **Order:** some algorithms may have issues with monotonic increasing, monotonic decreasing, reverse ordering, or somewhat random order.
+
+The large one may take too long to run all the time, but at least run it during verification.
+
+When a test uses random input, record the seed so that a failure can be repeated.
 
 ## Make each test able to catch a bug
 
