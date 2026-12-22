@@ -69,6 +69,16 @@ Certainly, if there are other models available, check with user if they have oth
 
 If possible, I want a different model to review the code written by a model.
 
+### How to review
+
+- Tell the reviewer what the change is meant to do, and give it the complete diff.
+- Check the change against the rules of the project, such as AGENTS.md or CLAUDE.md. Quote the rule when one is broken.
+- Check each finding separately before acting on it, preferably with a reviewer that did not report it. Drop the ones that do not hold up.
+- Leave out personal preference, and anything that the compiler or linter already reports.
+- Report problems that were there before the change separately. Do not fix them in the same change.
+
 ## Credits
 
 The "Find the root cause", "Test the theory" and "Fix" sections are adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License).
+
+The "How to review" section is adapted from the code-review and pr-review-toolkit plugins in [claude-plugins-official](https://github.com/anthropics/claude-plugins-official) by Anthropic (Apache License 2.0).

@@ -1,6 +1,6 @@
 ---
 name: find-potential-problems
-description: Use when looking for potential problems in code that has no reported bug, when checking code against its spec, when testing code that takes a wide range of inputs such as parsers and serializers, or after a bug is found, to look for the same problem elsewhere.
+description: Use when looking for potential problems in code that has no reported bug, such as hidden failures, weak tests and objects that can reach an invalid state, when checking code against its spec, when testing code that takes a wide range of inputs such as parsers and serializers, or after a bug is found, to look for the same problem elsewhere.
 ---
 
 # Find potential problems
@@ -33,6 +33,43 @@ Then:
 3. When an input fails, reduce it to the smallest one that still fails, and record the seed. That input is the proving case.
 4. Check that the rule itself is right according to the spec before blaming the code.
 
+## Look for hidden failures
+
+Find where the code handles errors: catch blocks, error callbacks, default values, fallbacks, retries, and null checks that skip work. For each one, ask:
+
+- Is the error lost? Look for empty catch blocks, and for a null, empty or default value returned as if nothing went wrong.
+- Does it catch more than it means to? Name the unrelated errors that it would also hide.
+- Does a fallback hide the real problem? Check whether the spec or the documentation calls for the fallback.
+- When retries run out, does the caller find out?
+- Does the message say what failed, and where?
+- Are resources still released when the error happens?
+
+Follow the error to where it ends up before you report it. It may be handled upstream or downstream.
+
+## Check for invalid states
+
+For each important type, list what must always be true about it, such as "the end is never before the start". Then check:
+
+- Can it be created in an invalid state?
+- Can any method, or any code outside of the type, break the rule later?
+- Does it hand out its internal mutable data? This may be what the spec requires, so check the spec before proposing a copy.
+- Is the rule only written in a comment, with nothing enforcing it?
+
+## Check the tests
+
+Look at which behavior is tested, not at the coverage percentage.
+
+- Are the error paths, the limits, and the input that must be rejected tested?
+- Is concurrent or asynchronous behavior tested where it matters?
+- Would the test fail if the behavior broke? Watch for tests that assert nothing useful or that only test a mock.
+- Would the test break when only the implementation changes? Then it tests the wrong thing.
+
+For each gap, name the bug that the missing test would catch. If you cannot name one, leave it out.
+
+## Check the comments
+
+Where a comment or document disagrees with the code, one of them is wrong. Find out which one from the spec, or ask the user.
+
 ## Look for the same problem elsewhere
 
 Do this after a bug is proven and its root cause is known.
@@ -53,3 +90,7 @@ For each suspect, give:
 - whether it is proven or still a suspect
 
 Put the most serious first. Say what you did not check. Do not pad the list: finding nothing is a valid result.
+
+## Credits
+
+The "Look for hidden failures", "Check for invalid states", "Check the tests" and "Check the comments" sections are adapted from the pr-review-toolkit plugin in [claude-plugins-official](https://github.com/anthropics/claude-plugins-official) by Anthropic (Apache License 2.0).
